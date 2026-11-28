@@ -1,0 +1,35 @@
+# Môi trường tái lập cho nhánh SAST (Semgrep + CodeQL), phiên bản ghim cứng.
+#   docker build -f Dockerfile.sast -t t07-sast:1.0 .
+#   xem scripts/sast/README.md để biết lệnh chạy
+FROM ubuntu:24.04
+
+ARG SEMGREP_VERSION=1.187.0
+ARG CODEQL_VERSION=2.27.6
+ARG CODEQL_SHA256=89824352b54c92eaff54dfcd27cfada6cb579a4c09d6668eba01a32d5a63745d
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUTF8=1 \
+    PIP_NO_CACHE_DIR=1 \
+    CODEQL=/opt/codeql/codeql \
+    PATH=/opt/venv/bin:/opt/codeql:$PATH
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3 python3-venv curl ca-certificates git \
+      dotnet-sdk-8.0 \
+ && rm -rf /var/lib/apt/lists/*
+
+# Semgrep CE
+RUN python3 -m venv /opt/venv \
+ && /opt/venv/bin/pip install "semgrep==${SEMGREP_VERSION}" \
+ && semgrep --version
+
+# CodeQL bundle (CLI + query packs), kiểm tra sha256
+RUN curl -fsSL -o /tmp/codeql.tgz \
+      "https://github.com/github/codeql-action/releases/download/codeql-bundle-v${CODEQL_VERSION}/codeql-bundle-linux64.tar.gz" \
+ && echo "${CODEQL_SHA256}  /tmp/codeql.tgz" | sha256sum -c - \
+ && tar -xzf /tmp/codeql.tgz -C /opt \
+ && rm /tmp/codeql.tgz \
+ && codeql version
+
+WORKDIR /repo
+CMD ["bash"]
