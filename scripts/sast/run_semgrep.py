@@ -5,7 +5,8 @@ Bộ rule đã đóng băng trong rules/semgrep/ (tải từ semgrep.dev ngày 2
     thêm theo ngôn ngữ: php / java / csharp
 
 Chạy (sau khi đã chạy materialize.py):
-    .venv\\Scripts\\python scripts/sast/run_semgrep.py --language php --category sqli
+    Windows: .venv\\Scripts\\python scripts/sast/run_semgrep.py --language php --category sqli
+    Linux  : .venv/bin/python scripts/sast/run_semgrep.py --language php --category sqli
 """
 import argparse
 import json
@@ -28,8 +29,12 @@ JOBS = os.cpu_count() or 4
 
 
 def semgrep_bin():
-    exe = Path(sys.executable).with_name("semgrep.exe")
-    return str(exe) if exe.exists() else "semgrep"
+    # semgrep nằm cạnh python của venv: Windows .venv\Scripts\semgrep.exe, Linux .venv/bin/semgrep
+    for name in ("semgrep.exe", "semgrep"):
+        exe = Path(sys.executable).with_name(name)
+        if exe.exists():
+            return str(exe)
+    return "semgrep"  # fallback: lấy từ PATH
 
 
 def run(lang, category):

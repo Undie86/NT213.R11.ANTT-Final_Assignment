@@ -7,8 +7,9 @@ tạo junction không có '&' rồi chạy từ đó, ví dụ (PowerShell):
     New-Item -ItemType Junction -Path E:\\nt213 -Target "E:\\BMW&UD-nt213"
     cd E:\\nt213\\Project\\NT213.R11.ANTT-Final_Assignment
 
-Đường dẫn CodeQL lấy từ biến môi trường CODEQL, mặc định ../../tools/codeql/codeql.exe
-    .venv\\Scripts\\python scripts/sast/run_codeql.py --language java --category sqli
+Đường dẫn CodeQL lấy từ biến môi trường CODEQL, mặc định ../../tools/codeql/codeql(.exe)
+    Windows: .venv\\Scripts\\python scripts/sast/run_codeql.py --language java --category sqli
+    Linux  : .venv/bin/python scripts/sast/run_codeql.py --language java --category sqli
 """
 import argparse
 import os
@@ -53,7 +54,7 @@ def sh(cmd):
 
 
 def run(lang, category):
-    if "&" in str(ROOT):
+    if os.name == "nt" and "&" in str(ROOT):
         raise SystemExit("Đường dẫn chứa '&' -> CodeQL sẽ lỗi. Chạy qua junction (xem docstring).")
     src = WORK_SRC / lang / category
     if not (src / "manifest.jsonl").exists():
